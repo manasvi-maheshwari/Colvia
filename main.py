@@ -4,6 +4,7 @@ import io
 from fastapi import FastAPI, File, HTTPException, UploadFile
 
 from checks import find_problems
+from ai import suggest_columns
 from database import create_table, get_uploads, save_upload
 
 app = FastAPI(title="Colvia")
@@ -40,6 +41,7 @@ async def upload_file(file: UploadFile = File(...)):
     return {
         "id": upload_id,
         "columns": reader.fieldnames,
+        "suggestions": suggest_columns(reader.fieldnames),  
         "problems": find_problems(reader.fieldnames, rows),
         "total_rows": len(rows),
         "rows": rows[:5],
